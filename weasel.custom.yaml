@@ -1,0 +1,31 @@
+customization:
+  distribution_code_name: Weasel
+  distribution_version: 0.17.4
+  generator: "Weasel::UIStyleSettings"
+  modified_time: "Sun Dec 20 19:40:04 2026"
+  rime_version: 1.13.1
+patch:
+  "app_options/afterfx.exe/ascii_mode": true
+  "app_options/blender.exe/ascii_mode": true
+  "app_options/cheatengine-x86_64-sse4-avx2.exe/ascii_mode": true
+  "app_options/cheatengine-x86_64.exe/ascii_mode": true
+  "app_options/cmd.exe/ascii_mode": false
+  "app_options/code.exe/ascii_mode": true
+  "app_options/conhost.exe/ascii_mode": false
+  "app_options/cursor.exe/ascii_mode": true
+  "app_options/devenv.exe/ascii_mode": true
+  "app_options/everything.exe/ascii_mode": true
+  "app_options/ghidrarun.exe/ascii_mode": true
+  "app_options/git-bash.exe/ascii_mode": true
+  "app_options/idea64.exe/ascii_mode": true
+  "app_options/illustrator.exe/ascii_mode": true
+  "app_options/microsoft.cmdpal.ui.exe/ascii_mode": true
+  "app_options/mintty.exe/ascii_mode": true
+  "app_options/photoshop.exe/ascii_mode": true
+  "app_options/powershell.exe/ascii_mode": true
+  "app_options/powertoys.powerlauncher.exe/ascii_mode": true
+  "app_options/pwsh.exe/ascii_mode": true
+  "app_options/pycharm64.exe/ascii_mode": true
+  "app_options/windowsterminal.exe/ascii_mode": true
+  global_ascii: false
+  "style/color_scheme": steam

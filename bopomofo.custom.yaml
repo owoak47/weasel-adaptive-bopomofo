@@ -1,0 +1,5 @@
+patch:
+  switches/@0:
+    name: ascii_mode
+    reset: 0
+  switches/@2/reset: 0

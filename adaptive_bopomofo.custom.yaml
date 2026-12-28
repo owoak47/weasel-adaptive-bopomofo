@@ -1,0 +1,21 @@
+# 智慧自適應注音使用者自訂設定檔 (adaptive_bopomofo.custom.yaml)
+# 可依個人打字習慣調整以下參數，修改後請重新部署小狼毫即可生效。
+#
+# 手感建議：
+#   - 保守模式（減少自動排第 1 位）：auto_promote_margin: 4.5
+#   - 平衡模式（預設推薦）：          auto_promote_margin: 3.5
+#   - 積極糾錯模式（貼近 iOS 手感）： auto_promote_margin: 2.0
+
+patch:
+  adaptive_bopomofo/enabled: true
+  adaptive_bopomofo/learning_enabled: true
+  adaptive_bopomofo/time_budget_ms: 3.0
+  adaptive_bopomofo/max_hypotheses: 6
+  adaptive_bopomofo/max_edited_syllables: 4
+  adaptive_bopomofo/max_input_length: 44
+  adaptive_bopomofo/auto_promote_margin: 3.5
+  adaptive_bopomofo/weights/static_bigram_scale: 0.55
+  adaptive_bopomofo/show_correction_hint: true
+  adaptive_bopomofo/save_every_commits: 20
+  adaptive_bopomofo/save_min_interval_sec: 45
+  adaptive_bopomofo/utils_enabled: true

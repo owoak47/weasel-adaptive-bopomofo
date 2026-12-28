@@ -1,0 +1,23 @@
+# Rime / 小狼毫編譯快取與日誌
+build/
+*.bin
+*.log
+*.bak
+
+# 個人詞庫與打字學習紀錄（保護隱私，不上傳）
+*.userdb/
+*.userdb.txt
+adaptive_bopomofo_profile.lua
+custom_phrase.txt
+sync/
+
+# 本機環境與裝置專屬設定
+installation.yaml
+user.yaml
+
+# 系統與編輯器暫存檔
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~

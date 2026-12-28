@@ -1,0 +1,221 @@
+# Rime schema
+# encoding: utf-8
+# 智慧自適應注音 (Adaptive Probabilistic Bopomofo)
+# 獨立方案：不覆蓋原始 bopomofo.schema.yaml，完整保留原生注音體驗並整合機率式誤觸預判與自學習。
+
+schema:
+  schema_id: adaptive_bopomofo
+  name: 智慧自適應注音
+  version: '1.0.0'
+  author:
+    - Adaptive Bopomofo Project (based on 佛振 bopomofo)
+  description: |
+    整合 iOS 鍵盤機率式輸入預判概念的大千式繁體中文注音方案。
+    支援相鄰按鍵誤觸機率、個人化按鍵混淆矩陣、注音音節合法性檢查、
+    聲調容錯、順序顛倒修正、遺漏與重複按鍵修正、按鍵時間間隔分析、
+    多組候選注音序列、上下文語意評分與持續學習。
+    按 Ctrl+Shift+R 可針對當前輸入切換為「原始按鍵序列（不套用修正）」。
+  dependencies:
+    - stroke
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, 西文 ]
+  - name: full_shape
+    states: [ 半角, 全角 ]
+  - options:
+      - zh_hant
+      - zh_hans
+      - zh_hant_tw
+    reset: 0
+    states:
+      - 傳統漢字
+      - 简化字
+      - 臺灣字形
+  - name: adaptive_correction
+    reset: 1
+    states: [ 原始注音, 智慧預判 ]
+  - name: adaptive_learning
+    reset: 1
+    states: [ 暫停學習, 自動學習 ]
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - lua_processor@*adaptive_bopomofo.engine*processor
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - fluency_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - table_translator@custom_phrase
+    - reverse_lookup_translator
+    - script_translator
+    - lua_translator@*adaptive_bopomofo.engine*translator
+  filters:
+    - lua_filter@*adaptive_bopomofo.engine*filter
+    - simplifier@zh_hans
+    - simplifier@zh_hant_tw
+    - uniquifier
+
+# 智慧自適應注音可調參數（可透過 adaptive_bopomofo.custom.yaml 覆寫）
+adaptive_bopomofo:
+  enabled: true
+  learning_enabled: true
+  # 額外處理時間上限（毫秒），確保總延遲低於 10 ms
+  time_budget_ms: 3.0
+  # 最多探索的候選注音序列數量
+  max_hypotheses: 6
+  # 每組候選注音序列最多取幾個詞條（兼顧速度與候選多樣性）
+  max_cands_per_hypothesis: 2
+  # 空間鍵位模型標準差（單位：鍵距）
+  spatial_sigma: 0.95
+  # 相鄰按鍵最大距離半徑（單位：鍵距）
+  neighbor_radius: 1.45
+  # 按鍵時間間隔閾值（毫秒）
+  timing_fast_ms: 85
+  timing_slow_ms: 360
+  # 評分權重
+  weights:
+    channel: 1.0
+    context_bigram: 2.2
+    static_bigram_scale: 0.55
+    personal_freq: 1.4
+    tone_error: -1.15
+    transposition: -1.10
+    transposition_fast_bonus: 0.55
+    duplication: -0.95
+    duplication_fast_bonus: 0.50
+    omission: -0.95
+    illegal_exact_penalty: -4.0
+  # 低信心保護：當原始輸入有合法精確匹配時，修正候選必須高於此分數差才會排到第 1 位
+  # 設為較高正值可確保低信心修正只加入候選列，絕不強制替換原始第 1 候選
+  auto_promote_margin: 3.5
+  # 是否在修正候選旁顯示提示（如 ≈ㄋㄧˇ）
+  show_correction_hint: true
+  # 學習參數與隱私保護
+  learning_rate: 1.0
+  save_every_commits: 20
+  save_min_interval_sec: 45
+  utils_enabled: true
+  max_unigram_entries: 4000
+  max_bigram_entries: 6000
+  max_input_length: 44
+  max_edited_syllables: 4
+  profile_filename: adaptive_bopomofo_profile.lua
+
+menu:
+  alternative_select_keys: "ABCDEFGHIJ"
+
+speller:
+  alphabet: '1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347'
+  initials: '1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/-'
+  finals: " 6347"
+  delimiter: "'"
+  use_space: true
+  algebra:
+    __patch:
+      - zhuyin:/pinyin_to_zhuyin
+      - zhuyin:/free_order
+      - zhuyin:/abbreviation
+      - zhuyin:/keymap_bopomofo
+
+translator:
+  dictionary: terra_pinyin
+  prism: bopomofo
+  preedit_format:
+    - "xlit|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347'|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˉˊˇˋ˙ |"
+
+custom_phrase:
+  dictionary: ""
+  user_dict: custom_phrase
+  db_class: stabledb
+  enable_completion: false
+  enable_sentence: false
+  initial_quality: 1
+
+reverse_lookup:
+  dictionary: stroke
+  enable_completion: true
+  prefix: "`"
+  suffix: "'"
+  tips: 〔筆畫〕
+  preedit_format:
+    - xlit/hspnz/一丨丿丶乙/
+  comment_format:
+    - xform/e?r5$/er5/
+    - xform/iu/iou/
+    - xform/ui/uei/
+    - xform/ong/ung/
+    - xform/^yi?/i/
+    - xform/^wu?/u/
+    - xform/iu/v/
+    - xform/^([jqx])u/$1v/
+    - xform/([iuv])n/$1en/
+    - xform/zh/Z/
+    - xform/ch/C/
+    - xform/sh/S/
+    - xform/ai/A/
+    - xform/ei/I/
+    - xform/ao/O/
+    - xform/ou/U/
+    - xform/ang/K/
+    - xform/eng/G/
+    - xform/an/M/
+    - xform/en/N/
+    - xform/er/R/
+    - xform/eh/E/
+    - xform/([iv])e/$1E/
+    - xform/1//
+    - 'xlit|bpmfdtnlgkhjqxZCSrzcsiuvaoeEAIOUMNKGR2345|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˊˇˋ˙|'
+
+punctuator:
+  __include: bopomofo.schema:/punctuator
+
+editor:
+  bindings:
+    space: toggle_selection
+
+key_binder:
+  import_preset: default
+  bindings:
+    - { when: has_menu, accept: comma, send: comma }
+    - { when: has_menu, accept: period, send: period }
+    - { when: has_menu, accept: minus, send: minus }
+    - { when: paging, accept: minus, send: Page_Up }
+    - { when: has_menu, accept: equal, send: Page_Down }
+
+recognizer:
+  patterns:
+    email: "^[a-z][-_.0-9a-z]*@.*$"
+    uppercase: "^[A-Z][-_+.'0-9A-Za-z]*$"
+    url: "^(www[.]|https?:|ftp:|mailto:).*$"
+    reverse_lookup: "^`[hspnz]*'?$"
+    adaptive_util: "^`(?:[=?][0-9a-zA-Z+\\-*/().^%,]*|[dtuw][a-z]*)$"
+
+zh_hans:
+  option_name: zh_hans
+  opencc_config: t2s.json
+  tips: all
+  excluded_types: [ reverse_lookup ]
+
+zh_hant_tw:
+  option_name: zh_hant_tw
+  opencc_config: t2tw.json
+  tips: none
+  excluded_types: [ reverse_lookup ]
+
+__patch:
+  - grammar:/hant?
+  - adaptive_bopomofo.custom:/patch?
